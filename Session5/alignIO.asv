@@ -1,0 +1,31 @@
+function [ out_aligned ] = alignIO( out, fs )
+% Aligns output based on a syncronization pulse.
+%
+% INPUT:
+% out           T1x1    Recorded stream of T1 samples.
+% fs            1X1     Sampling frequency [Hz].
+% 
+% OUTPUT:
+% out_aligned   T2X1    Aligned output of T2 samples.
+
+%% Define syncronization pulse
+
+
+t_sync = (0:1/fs:2)';
+f = 1500;
+sync_pulse = sin(2*pi*f*t_sync);
+%% Align I/O
+safety_margin = 50; % Safety margin [samples]
+figure;
+subplot(2,1,1)
+
+
+[value,lags] = xcorr(sync_pulse,out); % Find cross-correlation between output and synchronisation pulse
+[~,maxIdx] = max(value); % Find index of maximum cross-correlation
+delay = lags(maxIdx); % Find delay corresponding to that lag of maximum cross-correlation
+startIdx = -delay+2*length(sync_pulse)-safety_margin; % Find start index
+out_aligned = out(startIdx:end); % Align output
+
+
+end
+
